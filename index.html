@@ -45,13 +45,22 @@ tr.stop{background:var(--stop)!important}.stop-distance{background:var(--badge);
 .order-toggle{color:var(--muted);font-size:13px}
 .order-card[open] .order-toggle::after{content:' −'}
 .order-card:not([open]) .order-toggle::after{content:' +'}
-.order-values,.order-details{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.order-values strong,.order-details strong{font-size:14px}
+.order-values,.order-details{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.order-values > div,.order-details > div{min-width:0}
+.order-values > div{border-top:1px solid var(--line);padding-top:8px}
+.order-values span,.order-details span,.order-price span{display:block;font-size:.8125rem;color:var(--muted);line-height:1.25}
+.order-values strong,.order-details strong,.order-price strong{display:block;margin-top:4px;font-size:.9375rem;line-height:1.25;overflow-wrap:normal;white-space:nowrap}
+.order-price{margin-bottom:10px}
+.order-price strong{font-size:1.125rem}
+.order-title{margin-bottom:6px}
+.order-details > div:last-child{grid-column:1/-1}
+.order-card.stop .order-values .loss{color:var(--loss)}
+@media(max-width:340px){.order-values{grid-template-columns:1fr}}
 .order-values .loss{color:var(--loss)}
 .order-details{padding:0 12px 12px}
 .order-card .stop-distance{margin-left:0}
 }
-@media(max-width:370px){header{flex-wrap:wrap}.order-values,.order-details{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:370px){header{flex-wrap:wrap}}
 </style></head>
 <body><main><header><div><h1>Escalera de trading</h1><p>Simulá tus órdenes, el precio promedio y el flotante antes de operar.</p></div><button type="button" id="theme" aria-pressed="false">Modo claro</button></header>
 <div class="layout" id="layout"><form class="panel" id="plan"><h2>Configurar posición</h2>
@@ -65,7 +74,7 @@ tr.stop{background:var(--stop)!important}.stop-distance{background:var(--badge);
 <section class="panel" id="compact" hidden><div class="compact-head"><h2 tabindex="-1" id="compact-title">Datos ingresados</h2><button type="button" id="edit">Editar datos</button></div><div class="compact-grid" id="compact-values"></div></section>
 <section class="results" aria-label="Resultados"><p class="error" id="error" role="alert"></p><div class="panel" id="empty" role="status"><h2>Resultados</h2><p>Completá los campos y pulsá Calcular para ver la escalera.</p></div><div id="output" hidden>
 <div class="panel"><h2>Entrada inicial</h2><div class="metrics initial"><div><span>Precio</span><strong id="initial-price"></strong></div><div><span>Monedas</span><strong id="initial-size"></strong></div><div><span>Nominal</span><strong id="initial-nominal"></strong></div></div></div>
-<div class="panel table-panel"><div class="table-head"><h2>Órdenes de la escalera</h2><p id="summary"></p></div><div class="scroll" tabindex="0" aria-label="Tabla desplazable de órdenes"><table><thead><tr><th>Orden</th><th>Precio</th><th>Monedas</th><th>Nominal orden</th><th>Monedas acum.</th><th>Flotante</th><th>Precio promedio</th></tr></thead><tbody id="rows"></tbody></table></div><div class="order-cards" id="order-cards"></div><p class="note">El flotante se calcula al precio de cada fila, suponiendo que se ejecutaron las órdenes anteriores. Los cálculos usan precisión completa y excluyen comisiones, funding, deslizamiento y liquidación.</p></div>
+<div class="panel table-panel"><div class="table-head"><h2>Órdenes de la escalera</h2></div><div class="scroll" tabindex="0" aria-label="Tabla desplazable de órdenes"><table><thead><tr><th>Orden</th><th>Precio</th><th>Monedas</th><th>Nominal orden</th><th>Monedas acum.</th><th>Flotante</th><th>Precio promedio</th></tr></thead><tbody id="rows"></tbody></table></div><div class="order-cards" id="order-cards"></div></div>
 <section class="panel summary"><h2>Resumen de la posición</h2><div class="metrics" aria-live="polite"><div class="panel"><span>Monedas acumuladas</span><strong id="total"></strong></div><div class="panel"><span>Nominal acumulado</span><strong id="cost"></strong></div><div class="panel"><span>Promedio final</span><strong class="avg" id="avg"></strong></div><div class="panel stop"><span>Precio del stop</span><strong id="sl"></strong><span id="sl-distance" style="margin-top:6px"></span></div></div></section></div></section></div></main>
 <script>
 const MAX_REBUYS = 8;
@@ -144,7 +153,7 @@ get('clear').addEventListener('click', () => {
 function metric(label, value, className = '') {
   return '<div><span>' + label + '</span><strong class="' + className + '">' + value + '</strong></div>';
 }
-function renderCards(data, rebuys, stop, distanceLabel, total, average) {
+function renderCards(data, rebuys, stop, distanceLabel, total) {
   get('compact-values').innerHTML = [
     metric('Dirección', data.side === 1 ? 'Long' : 'Short'),
     metric('Distancia entre órdenes', percentFormat.format(data.distance) + '%'),
@@ -154,15 +163,16 @@ function renderCards(data, rebuys, stop, distanceLabel, total, average) {
     metric('Cantidad inicial', qty(data.size))
   ].join('');
   const cards = rebuys.map(row => '<details class="order-card"><summary><div class="order-title"><strong>' +
-    row.label + '</strong><span class="order-toggle">Detalles</span></div><div class="order-values">' +
-    metric('Precio', priceText(row.price)) + metric('Promedio', priceText(row.average), 'avg') +
+    row.label + '</strong><span class="order-toggle">Detalles</span></div><div class="order-price">' +
+    metric(data.side === 1 ? 'Precio de compra' : 'Precio de venta', priceText(row.price)) +
+    '</div><div class="order-values">' + metric('Promedio', priceText(row.average), 'avg') +
     metric('Flotante', money(row.pnl), 'loss') + '</div></summary><div class="order-details">' +
     metric('Monedas', qty(row.quantity)) + metric('Nominal', money(row.nominal)) +
     metric('Monedas acum.', qty(row.total)) + '</div></details>').join('');
   const stopCard = stop > 0 ? '<div class="order-card stop"><div class="order-title"><strong>Stop loss</strong>' +
     '<span class="stop-distance" aria-label="Distancia desde la entrada inicial">' + distanceLabel +
-    '</span></div><div class="order-values">' + metric('Precio', priceText(stop)) +
-    metric('Promedio', priceText(average)) + metric('Flotante', money(-data.risk), 'loss') +
+    '</span></div><div class="order-price">' + metric('Precio del stop', priceText(stop)) +
+    '</div><div class="order-values">' + metric('Pérdida al stop', money(-data.risk), 'loss') +
     metric('Monedas acum.', qty(total)) + '</div></div>' : '';
   get('order-cards').innerHTML = cards + stopCard;
 }
@@ -184,15 +194,11 @@ function render() {
     get('cost').textContent = money(cost);
     get('avg').textContent = priceText(average);
     get('sl').textContent = stop > 0 ? priceText(stop) : 'Sin stop positivo';
-    let summary = (rows.length - 1) + ' de ' + MAX_REBUYS + ' recompras en el escenario.';
-    if (rows.length - 1 < MAX_REBUYS) summary += ' El stop se alcanza antes o al tocar la siguiente orden.';
-    if (stop <= 0) summary += ' A precio cero, la pérdida máxima de esta posición long sería ' + money(cost) + '.';
     const stopDistance = (stop / data.entry - 1) * 100;
     const distanceLabel = (stopDistance < 0 ? '−' : '+') + percentFormat.format(Math.abs(stopDistance)) + '%';
     get('sl-distance').textContent = stop > 0
       ? distanceLabel + ' desde la entrada inicial'
-      : 'Sin distancia ejecutable';
-    get('summary').textContent = summary;
+      : 'Pérdida máxima a precio cero: ' + money(cost);
     get('rows').innerHTML = rebuys.map(row => '<tr><td>' + row.label + '</td><td>' + priceText(row.price) +
       '</td><td>' + qty(row.quantity) + '</td><td>' + money(row.nominal) + '</td><td>' + qty(row.total) +
       '</td><td class="loss">' + money(row.pnl) + '</td><td>' + priceText(row.average) + '</td></tr>').join('') +
@@ -201,7 +207,7 @@ function render() {
       qty(total) + '</td><td class="loss">' + money(-data.risk) + '</td><td>' + priceText(average) + '</td></tr>' : '');
     get('error').textContent = '';
     get('empty').hidden = true;
-    renderCards(data, rebuys, stop, distanceLabel, total, average);
+    renderCards(data, rebuys, stop, distanceLabel, total);
     get('output').hidden = false;
     setCompact(true);
     get('compact-title').focus();
