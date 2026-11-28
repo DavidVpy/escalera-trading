@@ -22,9 +22,39 @@ input,select{background:var(--field)}
 th{background:var(--table)}tbody tr:nth-child(even){background:var(--stripe)}
 tr.stop{background:var(--stop)!important}.stop-distance{background:var(--badge);color:var(--badge-text)}
 @media(max-width:650px){#plan{grid-template-columns:1fr}header{align-items:flex-start}.initial{grid-template-columns:repeat(auto-fit,minmax(94px,1fr))}}
+
+[hidden]{display:none!important}
+.layout.calculated{grid-template-columns:minmax(0,1fr)}
+.compact-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+#edit{width:auto;background:var(--field);color:var(--ink);border:1px solid var(--line)}
+.compact-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:8px}
+.compact-grid div,.order-details div{padding:9px;background:var(--field);border:1px solid var(--line);border-radius:8px;min-width:0}
+.compact-grid span,.order-cards small,.order-details span{display:block;font-size:13px;color:var(--muted)}
+.compact-grid strong,.order-cards strong{overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.order-cards{display:none}
+@media(max-width:850px){
+.layout{grid-template-columns:minmax(0,1fr)}
+.table-panel .scroll{display:none}
+.order-cards{display:grid;gap:9px;padding:0 12px 14px}
+.order-card{border:1px solid var(--line);border-radius:10px;background:var(--field);min-width:0}
+.order-card.stop{background:var(--stop);padding:12px}
+.order-card.stop strong{color:var(--ink)}
+.order-card summary{display:block;padding:12px;cursor:pointer;list-style:none}
+.order-card summary::-webkit-details-marker{display:none}
+.order-title{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.order-toggle{color:var(--muted);font-size:13px}
+.order-card[open] .order-toggle::after{content:' −'}
+.order-card:not([open]) .order-toggle::after{content:' +'}
+.order-values,.order-details{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.order-values strong,.order-details strong{font-size:14px}
+.order-values .loss{color:var(--loss)}
+.order-details{padding:0 12px 12px}
+.order-card .stop-distance{margin-left:0}
+}
+@media(max-width:370px){header{flex-wrap:wrap}.order-values,.order-details{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style></head>
 <body><main><header><div><h1>Escalera de trading</h1><p>Simulá tus órdenes, el precio promedio y el flotante antes de operar.</p></div><button type="button" id="theme" aria-pressed="false">Modo claro</button></header>
-<div class="layout"><form class="panel" id="plan"><h2>Configurar posición</h2>
+<div class="layout" id="layout"><form class="panel" id="plan"><h2>Configurar posición</h2>
 <div class="form-group"><label>Dirección<select name="side"><option value="1">Long</option><option value="-1">Short</option></select></label>
 </div><div class="form-group"><label>Distancia entre órdenes (%)<input name="distance" type="number" min="0.000001" step="any" value="0" required></label>
 <label>Aumento de monedas (%)<input name="growth" type="number" min="0" step="any" value="0" required></label>
@@ -32,9 +62,10 @@ tr.stop{background:var(--stop)!important}.stop-distance{background:var(--badge);
 </div><div class="form-group"><label>Precio inicial (USDT)<input name="entry" type="number" min="0.000001" step="any" value="0" required></label>
 <label>Cantidad inicial (monedas)<input name="size" type="number" min="0.00000001" step="any" value="0" required></label>
 </div><button type="submit" id="calculate">Calcular</button><button type="button" id="clear">Limpiar</button></form>
+<section class="panel" id="compact" hidden><div class="compact-head"><h2 tabindex="-1" id="compact-title">Datos ingresados</h2><button type="button" id="edit">Editar datos</button></div><div class="compact-grid" id="compact-values"></div></section>
 <section class="results" aria-label="Resultados"><p class="error" id="error" role="alert"></p><div class="panel" id="empty" role="status"><h2>Resultados</h2><p>Completá los campos y pulsá Calcular para ver la escalera.</p></div><div id="output" hidden>
 <div class="panel"><h2>Entrada inicial</h2><div class="metrics initial"><div><span>Precio</span><strong id="initial-price"></strong></div><div><span>Monedas</span><strong id="initial-size"></strong></div><div><span>Nominal</span><strong id="initial-nominal"></strong></div></div></div>
-<div class="panel table-panel"><div class="table-head"><h2>Órdenes de la escalera</h2><p id="summary"></p></div><div class="scroll" tabindex="0" aria-label="Tabla desplazable de órdenes"><table><thead><tr><th>Orden</th><th>Precio</th><th>Monedas</th><th>Nominal orden</th><th>Monedas acum.</th><th>Flotante</th><th>Precio promedio</th></tr></thead><tbody id="rows"></tbody></table></div><p class="note">El flotante se calcula al precio de cada fila, suponiendo que se ejecutaron las órdenes anteriores. Los cálculos usan precisión completa y excluyen comisiones, funding, deslizamiento y liquidación.</p></div>
+<div class="panel table-panel"><div class="table-head"><h2>Órdenes de la escalera</h2><p id="summary"></p></div><div class="scroll" tabindex="0" aria-label="Tabla desplazable de órdenes"><table><thead><tr><th>Orden</th><th>Precio</th><th>Monedas</th><th>Nominal orden</th><th>Monedas acum.</th><th>Flotante</th><th>Precio promedio</th></tr></thead><tbody id="rows"></tbody></table></div><div class="order-cards" id="order-cards"></div><p class="note">El flotante se calcula al precio de cada fila, suponiendo que se ejecutaron las órdenes anteriores. Los cálculos usan precisión completa y excluyen comisiones, funding, deslizamiento y liquidación.</p></div>
 <section class="panel summary"><h2>Resumen de la posición</h2><div class="metrics" aria-live="polite"><div class="panel"><span>Monedas acumuladas</span><strong id="total"></strong></div><div class="panel"><span>Nominal acumulado</span><strong id="cost"></strong></div><div class="panel"><span>Promedio final</span><strong class="avg" id="avg"></strong></div><div class="panel stop"><span>Precio del stop</span><strong id="sl"></strong><span id="sl-distance" style="margin-top:6px"></span></div></div></section></div></section></div></main>
 <script>
 const MAX_REBUYS = 8;
@@ -86,6 +117,15 @@ get('theme').addEventListener('click', () => {
   setTheme(theme);
   try { localStorage.setItem('escalera-theme', theme); } catch {}
 });
+function setCompact(compact) {
+  form.hidden = compact;
+  get('compact').hidden = !compact;
+  get('layout').classList.toggle('calculated', compact);
+}
+get('edit').addEventListener('click', () => {
+  setCompact(false);
+  form.elements.side.focus();
+});
 function resetResults() {
   get('output').hidden = true;
   get('empty').hidden = false;
@@ -97,9 +137,35 @@ function updateDirection() {
 form.elements.side.addEventListener('change', updateDirection);
 get('clear').addEventListener('click', () => {
   form.reset();
+  setCompact(false);
   updateDirection();
   resetResults();
 });
+function metric(label, value, className = '') {
+  return '<div><span>' + label + '</span><strong class="' + className + '">' + value + '</strong></div>';
+}
+function renderCards(data, rebuys, stop, distanceLabel, total, average) {
+  get('compact-values').innerHTML = [
+    metric('Dirección', data.side === 1 ? 'Long' : 'Short'),
+    metric('Distancia entre órdenes', percentFormat.format(data.distance) + '%'),
+    metric('Aumento de monedas', percentFormat.format(data.growth) + '%'),
+    metric('Pérdida al stop', money(data.risk)),
+    metric('Precio inicial', priceText(data.entry)),
+    metric('Cantidad inicial', qty(data.size))
+  ].join('');
+  const cards = rebuys.map(row => '<details class="order-card"><summary><div class="order-title"><strong>' +
+    row.label + '</strong><span class="order-toggle">Detalles</span></div><div class="order-values">' +
+    metric('Precio', priceText(row.price)) + metric('Promedio', priceText(row.average), 'avg') +
+    metric('Flotante', money(row.pnl), 'loss') + '</div></summary><div class="order-details">' +
+    metric('Monedas', qty(row.quantity)) + metric('Nominal', money(row.nominal)) +
+    metric('Monedas acum.', qty(row.total)) + '</div></details>').join('');
+  const stopCard = stop > 0 ? '<div class="order-card stop"><div class="order-title"><strong>Stop loss</strong>' +
+    '<span class="stop-distance" aria-label="Distancia desde la entrada inicial">' + distanceLabel +
+    '</span></div><div class="order-values">' + metric('Precio', priceText(stop)) +
+    metric('Promedio', priceText(average)) + metric('Flotante', money(-data.risk), 'loss') +
+    metric('Monedas acum.', qty(total)) + '</div></div>' : '';
+  get('order-cards').innerHTML = cards + stopCard;
+}
 function render() {
   if (!form.checkValidity()) {
     get('output').hidden = true;
@@ -135,7 +201,10 @@ function render() {
       qty(total) + '</td><td class="loss">' + money(-data.risk) + '</td><td>' + priceText(average) + '</td></tr>' : '');
     get('error').textContent = '';
     get('empty').hidden = true;
+    renderCards(data, rebuys, stop, distanceLabel, total, average);
     get('output').hidden = false;
+    setCompact(true);
+    get('compact-title').focus();
   } catch (error) {
     get('output').hidden = true;
     get('error').textContent = error.message;
