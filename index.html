@@ -93,6 +93,11 @@ tr.stop{background:var(--stop)!important}.stop-distance{background:var(--badge);
 :root[data-theme="light"] .compact-grid .direction-long{background:#e2f3ea;border-color:#c4e3d3;color:#245b45}
 :root[data-theme="light"] .compact-grid .direction-short{background:#f8e7ea;border-color:#edd0d8;color:#833b4d}
 .compact-grid .direction-long span,.compact-grid .direction-short span{color:inherit}
+
+.site-credit{margin-top:32px;padding:20px 12px 4px;border-top:1px solid var(--line);text-align:center;font-size:.875rem}
+.site-credit p{margin:0;color:var(--muted)}
+.site-credit p+p{margin-top:4px;font-size:.8125rem}
+.site-credit strong{color:var(--ink);font-weight:650}
 </style></head>
 <body><main><header><div><h1>La Calculadora</h1></div><button type="button" id="theme" aria-pressed="false">Modo claro</button></header>
 <div class="layout" id="layout"><form class="panel" id="plan"><h2>Configurar posición</h2>
@@ -107,7 +112,10 @@ tr.stop{background:var(--stop)!important}.stop-distance{background:var(--badge);
 <section class="results" aria-label="Resultados"><p class="error" id="error" role="alert"></p><div id="output" hidden>
 <div class="panel"><h2>Entrada inicial</h2><div class="metrics initial"><div><span>Precio</span><strong id="initial-price"></strong></div><div><span>Monedas</span><strong id="initial-size"></strong></div><div><span>Valor nominal</span><strong id="initial-nominal"></strong></div></div></div>
 <div class="panel table-panel"><div class="table-head"><h2 id="orders-title"></h2></div><div class="scroll" tabindex="0" aria-label="Tabla desplazable de órdenes"><table><thead><tr><th>Orden</th><th>Precio</th><th>Monedas</th><th>Valor Nominal</th><th>Monedas acum.</th><th>PnL flotante</th><th>Precio promedio</th></tr></thead><tbody id="rows"></tbody></table></div><div class="order-cards" id="order-cards"></div></div>
-<section class="panel summary"><h2>Resumen de la posición</h2><div class="metrics" aria-live="polite"><div class="panel"><span>Valor nominal acumulado</span><strong id="cost"></strong></div><p id="sl-limit" hidden></p></div></section></div></section></div></main>
+<section class="panel summary"><h2>Resumen de la posición</h2><div class="metrics" aria-live="polite"><div class="panel"><span>Valor nominal acumulado</span><strong id="cost"></strong></div><p id="sl-limit" hidden></p></div></section></div></section></div><footer class="site-credit">
+  <p>Hecho con ❤️ por <strong>Liquideitor</strong></p>
+  <p>Inspirado en la Obra Maestra del <strong>@gafastrading</strong></p>
+</footer></main>
 <script>
 const MAX_REBUYS = 8;
 function calculate({side, distance, growth, risk, entry, size}) {
