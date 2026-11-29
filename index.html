@@ -189,9 +189,7 @@ function renderCards(data, rebuys, stop, distanceLabel, total, average) {
     metric('Dirección', data.side === 1 ? 'Long' : 'Short', '', data.side === 1 ? 'direction-long' : 'direction-short'),
     metric('Distancia entre órdenes', percentFormat.format(data.distance) + '%'),
     metric('Aumento de monedas', percentFormat.format(data.growth) + '%'),
-    metric('Pérdida Máxima', money(data.risk)),
-    metric('Precio inicial', priceText(data.entry)),
-    metric('Monedas Inicial', qty(data.size))
+    metric('Pérdida Máxima', money(data.risk))
   ].join('');
   const cards = rebuys.map(row => '<article class="order-card"><h3 class="order-title">' +
     row.label + '</h3><div class="metrics initial order-values">' +
