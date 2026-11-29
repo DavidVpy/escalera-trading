@@ -147,6 +147,9 @@ function calculate({side, distance, growth, risk, entry, size}) {
 }
 const moneyFormat = new Intl.NumberFormat('es-PY', {minimumFractionDigits: 2, maximumFractionDigits: 2});
 const priceFormat = new Intl.NumberFormat('es-PY', {minimumFractionDigits: 2, maximumFractionDigits: 4});
+const orderPriceFormat = new Intl.NumberFormat('es-PY', {minimumFractionDigits: 2, maximumFractionDigits: 6});
+const smallPriceFormat = new Intl.NumberFormat('es-PY', {maximumSignificantDigits: 8});
+const orderPriceText = value => '$' + (value !== 0 && Math.abs(value) < 0.000001 ? smallPriceFormat : orderPriceFormat).format(value);
 const priceText = value => '$' + priceFormat.format(value);
 const quantityFormat = new Intl.NumberFormat('es-PY', {minimumFractionDigits: 0, maximumFractionDigits: 4});
 const percentFormat = new Intl.NumberFormat('es-PY', {maximumFractionDigits: 2});
@@ -202,13 +205,13 @@ function renderCards(data, rebuys, stop, distanceLabel, total, average) {
   ].join('');
   const cards = rebuys.map(row => '<article class="order-card"><h3 class="order-title">' +
     row.label + '</h3><div class="metrics initial order-values">' +
-    metric('Precio', priceText(row.price)) + metric('Monedas', qty(row.quantity)) +
+    metric('Precio', orderPriceText(row.price)) + metric('Monedas', qty(row.quantity)) +
     metric('Promedio', priceText(row.average), 'avg') + metric('PnL flotante', money(row.pnl), 'loss') +
     metric('Monedas acum.', qty(row.total)) + metric('Valor Nominal', money(row.nominal)) +
     '</div></article>').join('');
   const stopCard = stop > 0 ? '<article class="order-card stop"><h3 class="order-title">Stop loss ' +
     '<span class="stop-distance" title="Distancia desde la entrada inicial">' + distanceLabel +
-    '</span></h3><div class="metrics initial order-values">' + metric('Precio', priceText(stop)) +
+    '</span></h3><div class="metrics initial order-values">' + metric('Precio', orderPriceText(stop)) +
     metric('Promedio', priceText(average), 'avg') + metric('PnL flotante', money(-data.risk), 'loss') +
     metric('Monedas acum.', qty(total)) + '</div></article>' : '';
   get('order-cards').innerHTML = cards + stopCard;
@@ -225,7 +228,7 @@ function render() {
     const {rows, total, cost, average, stop} = result;
     const [initial, ...rebuys] = rows;
     get('orders-title').textContent = data.side === 1 ? 'Órdenes de recompras' : 'Órdenes de reventa';
-    get('initial-price').textContent = priceText(initial.price);
+    get('initial-price').textContent = orderPriceText(initial.price);
     get('initial-size').textContent = qty(initial.quantity);
     get('initial-nominal').textContent = money(initial.nominal);
     get('cost').textContent = money(cost);
@@ -233,11 +236,11 @@ function render() {
     const distanceLabel = (stopDistance < 0 ? '−' : '+') + percentFormat.format(Math.abs(stopDistance)) + '%';
     get('sl-limit').hidden = stop > 0;
     get('sl-limit').textContent = stop > 0 ? '' : 'Sin stop positivo. Pérdida máxima a precio cero: ' + money(cost);
-    get('rows').innerHTML = rebuys.map(row => '<tr><td>' + row.label + '</td><td>' + priceText(row.price) +
+    get('rows').innerHTML = rebuys.map(row => '<tr><td>' + row.label + '</td><td>' + orderPriceText(row.price) +
       '</td><td>' + qty(row.quantity) + '</td><td>' + money(row.nominal) + '</td><td>' + qty(row.total) +
       '</td><td class="loss">' + money(row.pnl) + '</td><td>' + priceText(row.average) + '</td></tr>').join('') +
       (stop > 0 ? '<tr class="stop"><td>Stop loss <strong class="stop-distance" title="Distancia desde la entrada inicial">' +
-      distanceLabel + '</strong></td><td>' + priceText(stop) + '</td><td>—</td><td>—</td><td>' +
+      distanceLabel + '</strong></td><td>' + orderPriceText(stop) + '</td><td>—</td><td>—</td><td>' +
       qty(total) + '</td><td class="loss">' + money(-data.risk) + '</td><td>' + priceText(average) + '</td></tr>' : '');
     get('error').textContent = '';
     renderCards(data, rebuys, stop, distanceLabel, total, average);
