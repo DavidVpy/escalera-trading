@@ -69,19 +69,22 @@ tr.stop{background:var(--stop)!important}.stop-distance{background:var(--badge);
 .order-card,.order-card.stop{padding:12px}
 .order-title{display:flex;justify-content:center;align-items:center;margin:0 0 10px;font-size:1rem}
 .order-values{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.order-values > div{display:grid;align-content:center;justify-items:center;min-width:0;padding:9px 5px;border:1px solid var(--line);border-radius:8px;background:var(--panel);text-align:center}
-.order-values strong{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.order-values > div{display:grid;align-content:center;justify-items:center;text-align:center}
+.order-card:not(.stop){background:var(--panel)}
+.order-card.stop .order-values > div{background:var(--panel)}
+.order-values strong{max-width:100%;white-space:normal;overflow-wrap:anywhere;font-size:clamp(14px,4vw,16px)}
+.order-values span{font-size:14px}
 .order-card.stop .order-values .avg{color:var(--mint)}
 }
 </style></head>
 <body><main><header><div><h1>Escalera de trading</h1></div><button type="button" id="theme" aria-pressed="false">Modo claro</button></header>
 <div class="layout" id="layout"><form class="panel" id="plan"><h2>Configurar posición</h2>
 <div class="form-group"><label>Dirección<select name="side"><option value="1">Long</option><option value="-1">Short</option></select></label>
-</div><div class="form-group"><label>Distancia entre órdenes (%)<input name="distance" type="number" min="0.000001" step="any" value="0" required></label>
-<label>Aumento de monedas (%)<input name="growth" type="number" min="0" step="any" value="0" required></label>
-<label>Pérdida al stop (USDT)<input name="risk" type="number" min="0.000001" step="any" value="0" required></label>
-</div><div class="form-group"><label>Precio inicial (USDT)<input name="entry" type="number" min="0.000001" step="any" value="0" required></label>
-<label>Cantidad inicial (monedas)<input name="size" type="number" min="0.00000001" step="any" value="0" required></label>
+</div><div class="form-group"><label>Distancia entre órdenes (%)<input name="distance" type="number" min="0.000001" step="any" required></label>
+<label>Aumento de monedas (%)<input name="growth" type="number" min="0" step="any" required></label>
+<label>Pérdida al stop (USDT)<input name="risk" type="number" min="0.000001" step="any" required></label>
+</div><div class="form-group"><label>Precio inicial (USDT)<input name="entry" type="number" min="0.000001" step="any" required></label>
+<label>Cantidad inicial (monedas)<input name="size" type="number" min="0.00000001" step="any" required></label>
 </div><button type="submit" id="calculate">Calcular</button><button type="button" id="clear">Limpiar</button></form>
 <section class="panel" id="compact" hidden><div class="compact-head"><h2 tabindex="-1" id="compact-title">Datos ingresados</h2><button type="button" id="edit">Editar datos</button></div><div class="compact-grid" id="compact-values"></div></section>
 <section class="results" aria-label="Resultados"><p class="error" id="error" role="alert"></p><div id="output" hidden>
@@ -174,14 +177,14 @@ function renderCards(data, rebuys, stop, distanceLabel, total, average) {
     metric('Cantidad inicial', qty(data.size))
   ].join('');
   const cards = rebuys.map(row => '<article class="order-card"><h3 class="order-title">' +
-    row.label + '</h3><div class="order-values">' +
-    metric('Precio', priceText(row.price)) + metric('Promedio', priceText(row.average), 'avg') +
-    metric('Flotante', money(row.pnl), 'loss') + metric('Monedas', qty(row.quantity)) +
-    metric('Nominal', money(row.nominal)) + metric('Monedas acum.', qty(row.total)) +
+    row.label + '</h3><div class="metrics initial order-values">' +
+    metric('Precio', priceText(row.price)) + metric('Monedas', qty(row.quantity)) +
+    metric('Promedio', priceText(row.average), 'avg') + metric('Flotante', money(row.pnl), 'loss') +
+    metric('Monedas acum.', qty(row.total)) + metric('Nominal', money(row.nominal)) +
     '</div></article>').join('');
   const stopCard = stop > 0 ? '<article class="order-card stop"><h3 class="order-title">Stop loss ' +
     '<span class="stop-distance" title="Distancia desde la entrada inicial">' + distanceLabel +
-    '</span></h3><div class="order-values">' + metric('Precio', priceText(stop)) +
+    '</span></h3><div class="metrics initial order-values">' + metric('Precio', priceText(stop)) +
     metric('Promedio', priceText(average), 'avg') + metric('Flotante', money(-data.risk), 'loss') +
     metric('Monedas acum.', qty(total)) + '</div></article>' : '';
   get('order-cards').innerHTML = cards + stopCard;
@@ -216,7 +219,7 @@ function render() {
       ' <strong class="stop-distance" title="Distancia desde la entrada inicial">' + distanceLabel + '</strong>' + '</td><td>—</td><td>—</td><td>' +
       qty(total) + '</td><td class="loss">' + money(-data.risk) + '</td><td>' + priceText(average) + '</td></tr>' : '');
     get('error').textContent = '';
-    renderCards(data, rebuys, stop, distanceLabel, total);
+    renderCards(data, rebuys, stop, distanceLabel, total, average);
     get('output').hidden = false;
     setCompact(true);
     get('compact-title').focus();
