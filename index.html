@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Escalera de Trading</title>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>La Calculadora</title>
 <style>
 :root{color-scheme:dark;--bg:#101419;--panel:#171d24;--line:#2c363e;--ink:#eef4f8;--muted:#a9b9c4;--mint:#80f0c2;--loss:#ff9b9c}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px system-ui,sans-serif}main{max-width:1440px;margin:auto;padding:36px clamp(16px,4vw,58px)}header{border-bottom:1px solid var(--line);padding-bottom:24px;margin-bottom:24px}h1,h2,p{margin:0}h1{font-size:clamp(32px,5vw,53px);letter-spacing:-.05em}h2{font-size:20px;letter-spacing:-.025em}p{color:var(--muted);line-height:1.5;margin-top:8px}.layout{display:grid;grid-template-columns:270px minmax(0,1fr);gap:20px;align-items:start}.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}form{display:grid;gap:12px}label{display:grid;gap:5px;font-size:14px;color:var(--muted)}input,select,button{font:inherit;border-radius:9px;padding:9px 11px;width:100%;border:1px solid var(--line);background:#11171d;color:var(--ink)}button{background:var(--mint);color:#09251b;font-weight:750;cursor:pointer;border:0;padding:12px}button:hover{background:#a8f6d6}:focus-visible{outline:2px solid var(--mint);outline-offset:2px}.results{min-width:0;display:grid;gap:16px}.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.metrics div{padding:13px;min-width:0}.metrics span{display:block;color:var(--muted);font-size:14px}.metrics strong{display:block;margin-top:7px;font-size:clamp(16px,1.55vw,23px);overflow-wrap:anywhere}.table-panel{padding:0;overflow:hidden}.table-head{padding:17px 16px 13px}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}th,td{padding:11px 12px;border-top:1px solid var(--line);font-size:14px}th{color:var(--muted);background:#141a20;font-weight:600}th:first-child,td:first-child{text-align:left}tbody tr:nth-child(even){background:#1c242c}td:last-child,.avg{color:var(--mint);font-weight:700}td.loss,.error,.stop strong{color:var(--loss)}tr.stop{background:#34232a!important}.initial{margin-top:8px}.initial div{padding:4px 0}.stop-distance{display:inline-block;margin-left:6px;padding:3px 6px;border-radius:6px;background:#663438;color:#ffd0d0;font-weight:800}.note{font-size:13px;padding:0 16px 16px}.error:empty{display:none}@media(max-width:1050px){.layout{grid-template-columns:220px minmax(0,1fr)}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:650px){main{padding-top:22px}.layout{grid-template-columns:minmax(0,1fr)}form{grid-template-columns:1fr 1fr}form h2,form button{grid-column:1/-1}}
 
@@ -84,21 +84,27 @@ tr.stop{background:var(--stop)!important}.stop-distance{background:var(--badge);
 .order-values span{font-size:14px}
 .order-card.stop .order-values .avg{color:var(--mint)}
 }
+
+.compact-grid .direction-long{background:#254036;border-color:#38594c;color:#c4eedc}
+.compact-grid .direction-short{background:#462f38;border-color:#644552;color:#f6d2da}
+:root[data-theme="light"] .compact-grid .direction-long{background:#e2f3ea;border-color:#c4e3d3;color:#245b45}
+:root[data-theme="light"] .compact-grid .direction-short{background:#f8e7ea;border-color:#edd0d8;color:#833b4d}
+.compact-grid .direction-long span,.compact-grid .direction-short span{color:inherit}
 </style></head>
-<body><main><header><div><h1>Escalera de trading</h1></div><button type="button" id="theme" aria-pressed="false">Modo claro</button></header>
+<body><main><header><div><h1>La Calculadora</h1></div><button type="button" id="theme" aria-pressed="false">Modo claro</button></header>
 <div class="layout" id="layout"><form class="panel" id="plan"><h2>Configurar posición</h2>
 <div class="form-group"><label>Dirección<select name="side"><option value="1">Long</option><option value="-1">Short</option></select></label>
 </div><div class="form-group"><label>Distancia entre órdenes (%)<input name="distance" type="number" min="0.000001" step="any" required></label>
 <label>Aumento de monedas (%)<input name="growth" type="number" min="0" step="any" required></label>
-<label>Pérdida al stop (USDT)<input name="risk" type="number" min="0.000001" step="any" required></label>
+<label>Pérdida Máxima (USDT)<input name="risk" type="number" min="0.000001" step="any" required></label>
 </div><div class="form-group"><label>Precio inicial (USDT)<input name="entry" type="number" min="0.000001" step="any" required></label>
-<label>Cantidad inicial (monedas)<input name="size" type="number" min="0.00000001" step="any" required></label>
+<label>Monedas Inicial<input name="size" type="number" min="0.00000001" step="any" required></label>
 </div><button type="submit" id="calculate">Calcular</button><button type="button" id="clear">Limpiar</button></form>
 <section class="panel" id="compact" hidden><div class="compact-head"><h2 tabindex="-1" id="compact-title">Datos ingresados</h2><button type="button" id="edit">Editar datos</button></div><div class="compact-grid" id="compact-values"></div></section>
 <section class="results" aria-label="Resultados"><p class="error" id="error" role="alert"></p><div id="output" hidden>
-<div class="panel"><h2>Entrada inicial</h2><div class="metrics initial"><div><span>Precio</span><strong id="initial-price"></strong></div><div><span>Monedas</span><strong id="initial-size"></strong></div><div><span>Nominal</span><strong id="initial-nominal"></strong></div></div></div>
-<div class="panel table-panel"><div class="table-head"><h2>Órdenes de la escalera</h2></div><div class="scroll" tabindex="0" aria-label="Tabla desplazable de órdenes"><table><thead><tr><th>Orden</th><th>Precio</th><th>Monedas</th><th>Nominal orden</th><th>Monedas acum.</th><th>Flotante</th><th>Precio promedio</th></tr></thead><tbody id="rows"></tbody></table></div><div class="order-cards" id="order-cards"></div></div>
-<section class="panel summary"><h2>Resumen de la posición</h2><div class="metrics" aria-live="polite"><div class="panel"><span>Monedas acumuladas</span><strong id="total"></strong></div><div class="panel"><span>Nominal acumulado</span><strong id="cost"></strong></div><div class="panel"><span>Promedio final</span><strong class="avg" id="avg"></strong></div><div class="panel stop"><span>Precio del stop</span><strong id="sl"></strong><span id="sl-distance" style="margin-top:6px"></span></div></div></section></div></section></div></main>
+<div class="panel"><h2>Entrada inicial</h2><div class="metrics initial"><div><span>Precio</span><strong id="initial-price"></strong></div><div><span>Monedas</span><strong id="initial-size"></strong></div><div><span>Valor nominal</span><strong id="initial-nominal"></strong></div></div></div>
+<div class="panel table-panel"><div class="table-head"><h2 id="orders-title"></h2></div><div class="scroll" tabindex="0" aria-label="Tabla desplazable de órdenes"><table><thead><tr><th>Orden</th><th>Precio</th><th>Monedas</th><th>Valor Nominal</th><th>Monedas acum.</th><th>PnL flotante</th><th>Precio promedio</th></tr></thead><tbody id="rows"></tbody></table></div><div class="order-cards" id="order-cards"></div></div>
+<section class="panel summary"><h2>Resumen de la posición</h2><div class="metrics" aria-live="polite"><div class="panel"><span>Cantidad de monedas acumuladas</span><strong id="total"></strong></div><div class="panel"><span>Valor nominal acumulado</span><strong id="cost"></strong></div><div class="panel"><span>Entrada promedio final</span><strong class="avg" id="avg"></strong></div><div class="panel stop"><span>Precio stop loss</span><strong id="sl"></strong><span id="sl-limit" hidden></span></div></div></section></div></section></div></main>
 <script>
 const MAX_REBUYS = 8;
 function calculate({side, distance, growth, risk, entry, size}) {
@@ -117,7 +123,7 @@ function calculate({side, distance, growth, risk, entry, size}) {
     if (![price, quantity, total, cost].every(Number.isFinite) || price <= 0) {
       throw Error('Los valores de la escalera exceden el rango de cálculo.');
     }
-    rows.push({label: index ? (side === 1 ? 'Compra ' : 'Venta ') + index : 'Inicial',
+    rows.push({label: index ? (side === 1 ? 'Recompra ' : 'Reventa ') + index : 'Inicial',
       price, quantity, nominal, total, pnl: -floatingLoss, average: cost / total});
     price *= 1 - side * distance / 100;
     quantity *= 1 + growth / 100;
@@ -172,28 +178,28 @@ get('clear').addEventListener('click', () => {
   updateDirection();
   resetResults();
 });
-function metric(label, value, className = '') {
-  return '<div><span>' + label + '</span><strong class="' + className + '">' + value + '</strong></div>';
+function metric(label, value, className = '', cardClass = '') {
+  return '<div class="' + cardClass + '"><span>' + label + '</span><strong class="' + className + '">' + value + '</strong></div>';
 }
 function renderCards(data, rebuys, stop, distanceLabel, total, average) {
   get('compact-values').innerHTML = [
-    metric('Dirección', data.side === 1 ? 'Long' : 'Short'),
+    metric('Dirección', data.side === 1 ? 'Long' : 'Short', '', data.side === 1 ? 'direction-long' : 'direction-short'),
     metric('Distancia entre órdenes', percentFormat.format(data.distance) + '%'),
     metric('Aumento de monedas', percentFormat.format(data.growth) + '%'),
-    metric('Pérdida al stop', money(data.risk)),
+    metric('Pérdida Máxima', money(data.risk)),
     metric('Precio inicial', priceText(data.entry)),
-    metric('Cantidad inicial', qty(data.size))
+    metric('Monedas Inicial', qty(data.size))
   ].join('');
   const cards = rebuys.map(row => '<article class="order-card"><h3 class="order-title">' +
     row.label + '</h3><div class="metrics initial order-values">' +
     metric('Precio', priceText(row.price)) + metric('Monedas', qty(row.quantity)) +
-    metric('Promedio', priceText(row.average), 'avg') + metric('Flotante', money(row.pnl), 'loss') +
-    metric('Monedas acum.', qty(row.total)) + metric('Nominal', money(row.nominal)) +
+    metric('Promedio', priceText(row.average), 'avg') + metric('PnL flotante', money(row.pnl), 'loss') +
+    metric('Monedas acum.', qty(row.total)) + metric('Valor Nominal', money(row.nominal)) +
     '</div></article>').join('');
   const stopCard = stop > 0 ? '<article class="order-card stop"><h3 class="order-title">Stop loss ' +
     '<span class="stop-distance" title="Distancia desde la entrada inicial">' + distanceLabel +
     '</span></h3><div class="metrics initial order-values">' + metric('Precio', priceText(stop)) +
-    metric('Promedio', priceText(average), 'avg') + metric('Flotante', money(-data.risk), 'loss') +
+    metric('Promedio', priceText(average), 'avg') + metric('PnL flotante', money(-data.risk), 'loss') +
     metric('Monedas acum.', qty(total)) + '</div></article>' : '';
   get('order-cards').innerHTML = cards + stopCard;
 }
@@ -208,6 +214,7 @@ function render() {
     const result = calculate(data);
     const {rows, total, cost, average, stop} = result;
     const [initial, ...rebuys] = rows;
+    get('orders-title').textContent = data.side === 1 ? 'Órdenes de recompras' : 'Órdenes de reventa';
     get('initial-price').textContent = priceText(initial.price);
     get('initial-size').textContent = qty(initial.quantity);
     get('initial-nominal').textContent = money(initial.nominal);
@@ -217,9 +224,8 @@ function render() {
     get('sl').textContent = stop > 0 ? priceText(stop) : 'Sin stop positivo';
     const stopDistance = (stop / data.entry - 1) * 100;
     const distanceLabel = (stopDistance < 0 ? '−' : '+') + percentFormat.format(Math.abs(stopDistance)) + '%';
-    get('sl-distance').textContent = stop > 0
-      ? distanceLabel + ' desde la entrada inicial'
-      : 'Pérdida máxima a precio cero: ' + money(cost);
+    get('sl-limit').hidden = stop > 0;
+    get('sl-limit').textContent = stop > 0 ? '' : 'Pérdida máxima a precio cero: ' + money(cost);
     get('rows').innerHTML = rebuys.map(row => '<tr><td>' + row.label + '</td><td>' + priceText(row.price) +
       '</td><td>' + qty(row.quantity) + '</td><td>' + money(row.nominal) + '</td><td>' + qty(row.total) +
       '</td><td class="loss">' + money(row.pnl) + '</td><td>' + priceText(row.average) + '</td></tr>').join('') +
