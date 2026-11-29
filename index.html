@@ -69,6 +69,14 @@ tr.stop{background:var(--stop)!important}.stop-distance{background:var(--badge);
 .order-card,.order-card.stop{padding:12px}
 .order-title{display:flex;justify-content:center;align-items:center;margin:0 0 10px;font-size:1rem}
 .order-values{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.order-card:not(.stop) .order-values{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.order-card:not(.stop) .order-values > div{padding-inline:4px}
+.order-card:not(.stop) .order-values strong{font-size:clamp(11px,3.75vw,16px)}
+.order-card:not(.stop) .order-values span{font-size:clamp(11px,3.4vw,14px)}
+@media(max-width:360px){
+  .order-cards{padding-inline:8px}
+  .order-card:not(.stop){padding-inline:8px}
+}
 .order-values > div{display:grid;align-content:center;justify-items:center;text-align:center}
 .order-card:not(.stop){background:var(--panel)}
 .order-card.stop .order-values > div{background:var(--panel)}
