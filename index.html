@@ -18,7 +18,7 @@ input,select{background:var(--field)}
 #output{display:grid;gap:18px}#output[hidden],#empty[hidden]{display:none}
 .initial{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:12px}
 .initial div{background:var(--field);border:1px solid var(--line);border-radius:10px;padding:10px}
-.summary .metrics{margin-top:12px}.summary .metrics .panel{background:var(--field);border-radius:10px}
+.summary .metrics{margin-top:12px;grid-template-columns:minmax(0,1fr)}.summary .metrics .panel{background:var(--field);border-radius:10px}
 th{background:var(--table)}tbody tr:nth-child(even){background:var(--stripe)}
 tr.stop{background:var(--stop)!important}.stop-distance{background:var(--badge);color:var(--badge-text)}
 @media(max-width:650px){#plan{grid-template-columns:1fr}header{align-items:flex-start}.initial{grid-template-columns:repeat(auto-fit,minmax(94px,1fr))}}
@@ -107,7 +107,7 @@ tr.stop{background:var(--stop)!important}.stop-distance{background:var(--badge);
 <section class="results" aria-label="Resultados"><p class="error" id="error" role="alert"></p><div id="output" hidden>
 <div class="panel"><h2>Entrada inicial</h2><div class="metrics initial"><div><span>Precio</span><strong id="initial-price"></strong></div><div><span>Monedas</span><strong id="initial-size"></strong></div><div><span>Valor nominal</span><strong id="initial-nominal"></strong></div></div></div>
 <div class="panel table-panel"><div class="table-head"><h2 id="orders-title"></h2></div><div class="scroll" tabindex="0" aria-label="Tabla desplazable de órdenes"><table><thead><tr><th>Orden</th><th>Precio</th><th>Monedas</th><th>Valor Nominal</th><th>Monedas acum.</th><th>PnL flotante</th><th>Precio promedio</th></tr></thead><tbody id="rows"></tbody></table></div><div class="order-cards" id="order-cards"></div></div>
-<section class="panel summary"><h2>Resumen de la posición</h2><div class="metrics" aria-live="polite"><div class="panel"><span>Cantidad de monedas acumuladas</span><strong id="total"></strong></div><div class="panel"><span>Valor nominal acumulado</span><strong id="cost"></strong></div><div class="panel"><span>Entrada promedio final</span><strong class="avg" id="avg"></strong></div><div class="panel stop"><span>Precio stop loss</span><strong id="sl"></strong><span id="sl-limit" hidden></span></div></div></section></div></section></div></main>
+<section class="panel summary"><h2>Resumen de la posición</h2><div class="metrics" aria-live="polite"><div class="panel"><span>Valor nominal acumulado</span><strong id="cost"></strong></div><p id="sl-limit" hidden></p></div></section></div></section></div></main>
 <script>
 const MAX_REBUYS = 8;
 function calculate({side, distance, growth, risk, entry, size}) {
@@ -219,19 +219,16 @@ function render() {
     get('initial-price').textContent = priceText(initial.price);
     get('initial-size').textContent = qty(initial.quantity);
     get('initial-nominal').textContent = money(initial.nominal);
-    get('total').textContent = qty(total);
     get('cost').textContent = money(cost);
-    get('avg').textContent = priceText(average);
-    get('sl').textContent = stop > 0 ? priceText(stop) : 'Sin stop positivo';
     const stopDistance = (stop / data.entry - 1) * 100;
     const distanceLabel = (stopDistance < 0 ? '−' : '+') + percentFormat.format(Math.abs(stopDistance)) + '%';
     get('sl-limit').hidden = stop > 0;
-    get('sl-limit').textContent = stop > 0 ? '' : 'Pérdida máxima a precio cero: ' + money(cost);
+    get('sl-limit').textContent = stop > 0 ? '' : 'Sin stop positivo. Pérdida máxima a precio cero: ' + money(cost);
     get('rows').innerHTML = rebuys.map(row => '<tr><td>' + row.label + '</td><td>' + priceText(row.price) +
       '</td><td>' + qty(row.quantity) + '</td><td>' + money(row.nominal) + '</td><td>' + qty(row.total) +
       '</td><td class="loss">' + money(row.pnl) + '</td><td>' + priceText(row.average) + '</td></tr>').join('') +
-      (stop > 0 ? '<tr class="stop"><td>Stop loss</td><td>' + priceText(stop) +
-      ' <strong class="stop-distance" title="Distancia desde la entrada inicial">' + distanceLabel + '</strong>' + '</td><td>—</td><td>—</td><td>' +
+      (stop > 0 ? '<tr class="stop"><td>Stop loss <strong class="stop-distance" title="Distancia desde la entrada inicial">' +
+      distanceLabel + '</strong></td><td>' + priceText(stop) + '</td><td>—</td><td>—</td><td>' +
       qty(total) + '</td><td class="loss">' + money(-data.risk) + '</td><td>' + priceText(average) + '</td></tr>' : '');
     get('error').textContent = '';
     renderCards(data, rebuys, stop, distanceLabel, total, average);
